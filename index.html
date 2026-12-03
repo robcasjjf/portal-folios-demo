@@ -49,7 +49,7 @@ button{cursor:pointer}
 .demo .btn{min-height:36px;padding:0 12px;font-size:13px}
 </style>
 <header class="top">
-  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="#ff2e7e"/><path d="M7 14l4 4 8-10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Seguimiento de folios</div>
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="#ff2e7e"/><path d="M7 14l4 4 8-10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bt">Seguimiento de folios</span></div>
   <nav class="nav" aria-label="Principal">
     <button type="button" data-go="tablero" aria-current="page">Tablero</button>
     <button type="button" data-go="entregados">Entregados</button>
@@ -90,12 +90,40 @@ th:first-child,td:first-child{padding-left:16px}
 .bar{display:flex;align-items:center;gap:8px}.bar div{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar .fill{display:block;height:100%;background:var(--ink)}
 .link{background:none;border:0;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;min-height:0}
 .empty{padding:40px;text-align:center;color:var(--mute)}
+.cards{display:none;flex-direction:column;gap:10px}
+.ceq{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);font:inherit}
+.ceq .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ceq .fol{font-weight:700}
+.ceq .eq{font-weight:600;font-size:15px}
+.ceq .dt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
+.ceq .dt b{color:var(--ink);font-size:15px}
+.how summary{cursor:pointer;font-weight:700;min-height:28px}
+@media (max-width:700px){
+  .top{padding:8px 14px;gap:8px;min-height:56px;flex-wrap:nowrap}
+  .brand{font-size:15px;gap:8px}.brand svg{width:22px;height:22px}
+  .nav{flex-wrap:nowrap}.nav button{padding:8px 10px;font-size:14px}
+  .who span{display:none}
+  .nav{flex:1;justify-content:flex-end}
+}
+@media (max-width:440px){.brand .bt{display:none}
+  .sync{padding:8px 14px;font-size:13px;gap:4px 12px}
+  .demo{margin-left:0}
+  main{padding:16px 14px 40px}
+  .head{margin-bottom:12px}.head p{font-size:14px}
+  .how{max-width:none;width:100%}
+  .kpis{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding-bottom:4px;margin-bottom:12px}
+  .kpi{flex:0 0 136px;scroll-snap-align:start;padding:10px 12px}
+  .kpi .num{font-size:24px}
+  .filters{gap:8px}.filters .fld{flex:1 1 140px}
+  .tbl{display:none}
+  .cards{display:flex}
+}
 .foot{margin-top:10px;font-size:13px;color:var(--mute)}
 </style>
 <main id="vTablero">
   <div class="head">
-    <div><h1 id="tTitle">Equipos en seguimiento</h1><p>Cada fila es una unidad (NIV). Haz clic en una fila para abrirla.</p></div>
-    <div class="how"><b>Cómo probarlo</b><ol><li>Filtra por semáforo, tipo o responsable, o busca un folio.</li><li>Abre un equipo sin fecha y pacta una fecha.</li><li>Abre P-4602 (lista para entrega): programa la entrega y confírmala. En otro equipo usa «Simular avance» para llevarlo al 100%.</li></ol></div>
+    <div><h1 id="tTitle">Equipos en seguimiento</h1><p>Cada fila es una unidad (NIV). Ábrela con un clic.</p></div>
+    <details class="how" id="how" open><summary>Cómo probarlo</summary><ol><li>Filtra por semáforo, tipo o responsable, o busca un folio.</li><li>Abre un equipo sin fecha y pacta una fecha.</li><li>Abre P-4602 (lista para entrega): programa la entrega y confírmala. En otro equipo usa «Simular avance» para llevarlo al 100%.</li></ol></details>
   </div>
   <div class="kpis" id="kpis"></div>
   <div class="filters">
@@ -107,6 +135,7 @@ th:first-child,td:first-child{padding-left:16px}
     <thead><tr><th>Semáforo</th><th>Folio</th><th>Cliente</th><th>Equipo · NIV</th><th class="r">Compromiso Servinet</th><th class="r" style="color:var(--hotd)">Fecha pactada</th><th style="width:150px">Avance OP</th><th>Responsable</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
+  <div class="cards" id="cards"></div>
   <p class="foot" id="foot"></p>
   <p class="foot">Regla de semáforo propuesta, por validar: <b>Atrasado</b> = pasó la fecha pactada sin entregar · <b>En riesgo</b> = faltan 5 días o menos y el avance es menor a 70% · <b>Lista para entrega</b> = OP al 100%.</p>
 </main>
@@ -250,6 +279,14 @@ function renderTablero() {
     <td><div class="bar"><div><span class="fill" style="width:${e.av}%"></span></div><span style="font-size:13px;min-width:34px;text-align:right">${e.av}%</span></div><div class="sub">${e.op ? (e.av >= 100 ? 'Terminada' : 'En proceso') : 'OP sin abrir'}</div></td>
     <td style="white-space:nowrap">${esc(e.resp)}</td></tr>`).join('')
     : `<tr><td colspan="8" class="empty">No hay unidades con estos filtros.</td></tr>`;
+  $('cards').innerHTML = rows.length ? rows.map(e => `<button type="button" class="ceq" data-id="${e.id}">
+    <span class="r1">${pill(sem(e))}<span class="fol">${esc(e.pedido)} <span class="sub">· FV ${esc(e.fv)}</span></span></span>
+    <span class="eq">${esc(e.equipo)}</span>
+    <span class="sub mono">${esc(e.niv || 'NIV pendiente')} · <span style="font-family:Inter,sans-serif">${esc(e.cliente)}</span></span>
+    <span class="dt"><span>Pactada <b>${e.entregado ? 'Entregado ' + esc(e.fent) : fmt(e.pact)}</b></span><span>Servinet ${fmt(e.of)}</span></span>
+    <span class="bar"><div><span class="fill" style="width:${e.av}%"></span></div><span style="font-size:13px;min-width:34px;text-align:right">${e.av}%</span></span>
+    <span class="sub">${esc(e.resp)} · ${e.op ? (e.av >= 100 ? 'OP terminada' : 'OP en proceso') : 'OP sin abrir'}</span>
+  </button>`).join('') : '<p class="empty">No hay unidades con estos filtros.</p>';
   $('foot').textContent = `Mostrando ${rows.length} de ${base.length} unidades.`;
 }
 
@@ -332,7 +369,8 @@ $('q').addEventListener('input', ev => { F.q = ev.target.value; renderTablero();
 $('fTipo').addEventListener('change', ev => { F.tipo = ev.target.value; renderTablero(); });
 $('fResp').addEventListener('change', ev => { F.resp = ev.target.value; renderTablero(); });
 $('kpis').addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (!b) return; F.s = F.s === b.dataset.s ? 'todos' : b.dataset.s; renderTablero(); });
-$('rows').addEventListener('click', ev => { const tr = ev.target.closest('[data-id]'); if (tr) { form = null; dform = null; show('detalle', +tr.dataset.id); } });
+['rows', 'cards'].forEach(id => $(id).addEventListener('click', ev => { const tr = ev.target.closest('[data-id]'); if (tr) { form = null; dform = null; show('detalle', +tr.dataset.id); } }));
+try { if (window.matchMedia('(max-width:700px)').matches) $('how').removeAttribute('open'); } catch (e) {}
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { F.s = 'todos'; show(b.dataset.go); }));
 $('reset').addEventListener('click', () => { D = seed(); save(); form = null; dform = null; F = {s:'todos', q:'', tipo:'Todos', resp:'Todos'}; $('q').value = ''; $('fTipo').value = 'Todos'; $('fResp').value = 'Todos'; show('tablero'); toast('Demo reiniciada'); });
 
