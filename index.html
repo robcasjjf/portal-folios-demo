@@ -9,9 +9,9 @@
 <style>
 /* VOICE: herramienta de trabajo diaria, clara y sin adornos.
    IDEA: el tablero de control de entregas de la planta.
-   PICTURE: la tabla de equipos con su semáforo, arriba.
+   PICTURE: la lista de equipos con su semáforo, arriba.
    COLOUR and TYPE: tinta #06222e sobre hielo, rosa #ff2e7e solo para lo que se captura en el portal; Inter + Space Grotesk.
-   LAYOUT: barra, aviso de sync, conteos, filtros, tabla; el detalle en dos columnas. */
+   LAYOUT: barra, aviso de sync, conteos, filtros, lista; el detalle en dos columnas. */
 :root{--ink:#06222e;--mute:#3d5a66;--line:#c3e3ee;--soft:#e6f1f5;--bg:#f3f8fa;--ice:#dff1f7;--hot:#ff2e7e;--hotd:#b0124f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif}
@@ -29,6 +29,8 @@ button{cursor:pointer}
 .pill i{width:8px;height:8px;border-radius:50%;background:currentColor}
 .s-atr{color:#9b1c12;background:#fdecea}.s-rie{color:#8a4204;background:#fef3e2}.s-tie{color:#174f8c;background:#e8f1fb}
 .s-sin{color:#b0124f;background:#ffe9f1}.s-lis{color:#1d6b46;background:#e3f4ea}.s-ent{color:#3d5a66;background:#eef2f4}
+.s-prog{color:#0f5f63;background:#dff3f1}.s-dec{color:#5a3e00;background:#fff3c4}
+.tag2{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:6px;background:var(--soft);color:var(--mute);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -52,6 +54,7 @@ button{cursor:pointer}
   <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="6" fill="#ff2e7e"/><path d="M7 14l4 4 8-10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bt">Seguimiento de folios</span></div>
   <nav class="nav" aria-label="Principal">
     <button type="button" data-go="tablero" aria-current="page">Tablero</button>
+    <button type="button" data-go="inventario">Inventario</button>
     <button type="button" data-go="entregados">Entregados</button>
   </nav>
   <div class="who"><b>R</b><span>Roberto · <span style="color:#9fc3d0">Administrador</span></span></div>
@@ -67,45 +70,44 @@ main{max-width:1376px;margin:0 auto;padding:24px 28px 56px}
 .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
 .head h1{font-size:clamp(28px,3.4vw,34px)}
 .head p{margin:6px 0 0;color:var(--mute)}
-.how{background:#fff;border:1px dashed var(--hot);border-radius:12px;padding:10px 14px;font-size:13.5px;max-width:520px}
+.how{background:#fff;border:1px dashed var(--hot);border-radius:12px;padding:10px 14px;font-size:13.5px;max-width:560px}
+.how summary{cursor:pointer;font-weight:700;min-height:28px}
 .how ol{margin:4px 0 0;padding-left:18px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
-.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;text-align:left;cursor:pointer;color:var(--ink)}
-.kpi .num{font-size:32px;margin:2px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;cursor:pointer;color:var(--ink)}
+.kpi .num{font-size:30px;margin:2px 0}
 .kpi small{color:var(--mute);font-size:12px}
 .kpi.on{outline:2.5px solid var(--ink)}
 .kpi.all{background:var(--ink);color:#fff;border-color:var(--ink)}.kpi.all small{color:#9fc3d0}
+.kpi.dec{border:1.5px dashed #b38600}
 .filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:14px}
 .filters .fld:first-child{flex:1 1 280px}
 .tbl{background:#fff;border:1px solid var(--line);border-radius:14px;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px;min-width:1060px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:1080px}
 th{text-align:left;color:var(--mute);font-size:12px;font-weight:600;padding:12px 10px;border-bottom:1px solid var(--line)}
 td{padding:11px 10px;border-bottom:1px solid var(--soft);vertical-align:top}
-tbody tr{cursor:pointer}
-tbody tr:hover{background:#f7fbfc}
+#rows tr{cursor:pointer}
+#rows tr:hover{background:#f7fbfc}
 th:first-child,td:first-child{padding-left:16px}
 .r{text-align:right;white-space:nowrap}
 .sub{font-size:12px;color:var(--mute)}
 .mono{font-family:ui-monospace,Menlo,monospace}
-.bar{display:flex;align-items:center;gap:8px}.bar div{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar .fill{display:block;height:100%;background:var(--ink)}
+.bar{display:flex;align-items:center;gap:8px}.bar>div{flex:1;height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar .fill{display:block;height:100%;background:var(--ink)}
 .link{background:none;border:0;padding:0;font-weight:700;color:var(--ink);text-decoration:underline;min-height:0}
 .empty{padding:40px;text-align:center;color:var(--mute)}
 .cards{display:none;flex-direction:column;gap:10px}
 .ceq{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--ink);font:inherit}
-.ceq .r1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ceq .r1{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .ceq .fol{font-weight:700}
 .ceq .eq{font-weight:600;font-size:15px}
 .ceq .dt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}
 .ceq .dt b{color:var(--ink);font-size:15px}
-.how summary{cursor:pointer;font-weight:700;min-height:28px}
+.foot{margin-top:10px;font-size:13px;color:var(--mute)}
 @media (max-width:700px){
   .top{padding:8px 14px;gap:8px;min-height:56px;flex-wrap:nowrap}
   .brand{font-size:15px;gap:8px}.brand svg{width:22px;height:22px}
-  .nav{flex-wrap:nowrap}.nav button{padding:8px 10px;font-size:14px}
+  .nav{flex-wrap:nowrap;flex:1;justify-content:flex-end}.nav button{padding:8px 8px;font-size:14px}
   .who span{display:none}
-  .nav{flex:1;justify-content:flex-end}
-}
-@media (max-width:440px){.brand .bt{display:none}
   .sync{padding:8px 14px;font-size:13px;gap:4px 12px}
   .demo{margin-left:0}
   main{padding:16px 14px 40px}
@@ -115,29 +117,52 @@ th:first-child,td:first-child{padding-left:16px}
   .kpi{flex:0 0 136px;scroll-snap-align:start;padding:10px 12px}
   .kpi .num{font-size:24px}
   .filters{gap:8px}.filters .fld{flex:1 1 140px}
-  .tbl{display:none}
+  #tblEq{display:none}
   .cards{display:flex}
 }
-.foot{margin-top:10px;font-size:13px;color:var(--mute)}
+@media (max-width:480px){.brand .bt{display:none}}
 </style>
 <main id="vTablero">
   <div class="head">
-    <div><h1 id="tTitle">Equipos en seguimiento</h1><p>Cada fila es una unidad (NIV). Ábrela con un clic.</p></div>
-    <details class="how" id="how" open><summary>Cómo probarlo</summary><ol><li>Filtra por semáforo, tipo o responsable, o busca un folio.</li><li>Abre un equipo sin fecha y pacta una fecha.</li><li>Abre P-4602 (lista para entrega): programa la entrega y confírmala. En otro equipo usa «Simular avance» para llevarlo al 100%.</li></ol></details>
+    <div><h1 id="tTitle">Equipos en seguimiento</h1><p id="tSub">Cada fila es una unidad. Ábrela con un clic.</p></div>
+    <details class="how" id="how" open><summary>Cómo probarlo</summary><ol>
+      <li>Filtra con los recuadros, el tipo o el responsable, o busca un folio.</li>
+      <li>Abre <b>P-4633</b> (por decidir): hay una góndola libre en stock; asígnala.</li>
+      <li>Abre <b>P-4631</b>: no hay burritas en inventario; mándala a fabricar y registra avance como Torre de control.</li>
+      <li>Abre <b>P-4602</b> (lista): programa la entrega y confírmala; la unidad queda "Entregado a cliente" en Inventario.</li>
+    </ol></details>
   </div>
   <div class="kpis" id="kpis"></div>
-  <div class="filters">
+  <div class="filters" id="filtros">
     <label class="fld">Buscar<input type="search" id="q" placeholder="Folio, folio de venta, NIV o cliente"></label>
     <label class="fld">Tipo de equipo<select id="fTipo"></select></label>
     <label class="fld">Responsable<select id="fResp"></select></label>
   </div>
-  <div class="tbl"><table>
-    <thead><tr><th>Semáforo</th><th>Folio</th><th>Cliente</th><th>Equipo · NIV</th><th class="r">Compromiso Servinet</th><th class="r" style="color:var(--hotd)">Fecha pactada</th><th style="width:150px">Avance OP</th><th>Responsable</th></tr></thead>
+  <div class="tbl" id="tblEq"><table>
+    <thead><tr><th>Semáforo</th><th>Folio</th><th>Cliente</th><th>Equipo · NIV</th><th>Origen</th><th class="r">Compromiso Servinet</th><th class="r" style="color:var(--hotd)">Fecha pactada</th><th style="width:150px">Avance</th><th>Responsable</th></tr></thead>
     <tbody id="rows"></tbody>
   </table></div>
   <div class="cards" id="cards"></div>
   <p class="foot" id="foot"></p>
-  <p class="foot">Regla de semáforo propuesta, por validar: <b>Atrasado</b> = pasó la fecha pactada sin entregar · <b>En riesgo</b> = faltan 5 días o menos y el avance es menor a 70% · <b>Lista para entrega</b> = OP al 100%.</p>
+  <p class="foot">Regla de semáforo propuesta, por validar: <b>Atrasado</b> = pasó la fecha pactada sin entregar · <b>En riesgo</b> = faltan 5 días o menos y el avance es menor a 70% · <b>Lista para entrega</b> = avance al 100% o unidad de stock liberada.</p>
+</main>
+
+<style>
+.ichips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.ichips button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-weight:600}
+.ichips button[aria-pressed=true]{background:var(--ink);color:#fff}
+.note{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;margin-bottom:14px;max-width:900px}
+#tblInv table{min-width:980px}
+</style>
+<main id="vInventario" hidden>
+  <div class="head"><div><h1>Inventario de producto terminado</h1><p>Unidades físicas con NIV: dónde están y a qué folio están asignadas.</p></div></div>
+  <p class="note"><b>Origen:</b> el Excel «Control de Inventario de Equipos v6» (hoja BD Inventario) migrado al portal. Aquí se asignan unidades a folios y se actualiza su ubicación; el Excel deja de ser la fuente. Datos de ejemplo.</p>
+  <div class="ichips" id="ichips" role="group" aria-label="Filtro de inventario"></div>
+  <div class="tbl" id="tblInv"><table>
+    <thead><tr><th>Equipo</th><th>NIV</th><th>Estado</th><th>Calidad</th><th>Ubicación · Patio · Posición</th><th>Asignación</th></tr></thead>
+    <tbody id="irows"></tbody>
+  </table></div>
+  <p class="foot" id="ifoot"></p>
 </main>
 
 <style>
@@ -150,6 +175,7 @@ th:first-child,td:first-child{padding-left:16px}
 .left{flex:999 1 560px;display:flex;flex-direction:column;gap:16px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .card.portal{border:1.5px solid var(--hot)}
+.card.decide{border:2px dashed #b38600}
 .card h2{font-size:19px;margin-bottom:12px}
 .ctop{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;align-items:baseline}
 .tag{font-size:12px;color:var(--hotd);font-weight:600}
@@ -162,25 +188,26 @@ th:first-child,td:first-child{padding-left:16px}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;color:var(--ink)}
 .chk input{width:20px;height:20px}
 .err{color:#9b1c12;font-size:13px}
-.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
-.tl li{display:flex;gap:12px}.tl li>i{width:10px;height:10px;border-radius:50%;background:var(--hot);margin-top:6px;flex:none}
-.com{background:var(--bg);border-radius:10px;padding:10px 14px;margin-bottom:10px}
-.aside{flex:1 1 340px;background:#e9f3f6;border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
-.aside h2{font-size:18px}
-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
-dt{color:var(--mute)}dd{margin:0}
-.sec{border-top:1px solid var(--line);padding-top:12px}
-.sec b{display:block;font-size:13px;margin-bottom:6px}
-.aside ul{margin:0;padding-left:18px;font-size:14px}
 .steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:4px 0 14px}
 .step{font-size:13px;padding:8px 10px;border-radius:10px;background:var(--soft);color:var(--mute);display:flex;gap:8px;align-items:center;font-weight:500}
 .step span{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#fff;font-weight:700;font-size:12px;flex:none}
 .step.done{background:#e3f4ea;color:#1d6b46}.step.cur{background:var(--ink);color:#fff}.step.cur span{color:var(--ink)}
 @media(max-width:600px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.s-prog{color:#0f5f63;background:#dff3f1}
-.sim{min-height:44px;padding:0 14px;border-radius:10px;border:1.5px dashed var(--hot);background:#fff;color:var(--hotd);font-weight:600;width:100%}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none}
+.opt{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}
+.opt.no{background:#fafbfc}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.tl li{display:flex;gap:12px}.tl li>i{width:10px;height:10px;border-radius:50%;background:var(--hot);margin-top:6px;flex:none}
+.com{background:var(--bg);border-radius:10px;padding:10px 14px;margin-bottom:10px}
+.aside{flex:1 1 340px;display:flex;flex-direction:column;gap:16px}
+.box{background:#e9f3f6;border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:14px}
+.box h2{font-size:18px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0}
+.sec{border-top:1px solid var(--line);padding-top:12px}
+.sec b.t{display:block;font-size:13px;margin-bottom:6px}
+.box ul{margin:0;padding-left:18px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
 .toast.on{opacity:1}
 </style>
 <main id="vDetalle" hidden></main>
@@ -190,34 +217,49 @@ dt{color:var(--mute)}dd{margin:0}
 {
 const HOY = new Date(2027, 0, 15);
 const HOY_ISO = '2027-01-15';
-const KEY = 'jjf-portal-demo-v3';
+const KEY = 'jjf-portal-demo-v4';
 const ACC_PORTA = ['Eje retráctil', 'Juego de 8 rines y 8 llantas 22.5', 'Arnés eléctrico', 'Caja de herramientas'];
+// Equivalencias código Servinet -> nombre de equipo del inventario (por validar)
+const MAP = {FPORTA4020:"Portacontenedor 40-20'", FPORTA20:"Portacontenedor 20'", FPLANA40ALTA2E:"Plataforma Alta 40'", FPLANA40HQ2E:'Plataforma HQ', FDOLLY:'Dolly', FGONDOLAJJ2E:'Gondola 2E', FGONDOLAJJ3E:'Gondola 3E', FROLLOFF20:'Roll Off', FPLANA402ECORTINA:'Encortinada'};
 const BASE = [
-  {id:1, pedido:'P-4601', fv:'3470', fped:'2026-12-01', cliente:'Autotransportes Cerro Alto', equipo:"Chasis portacontenedor 40'", tipo:'Portacontenedor', codigo:'FPORTA4020', niv:'3JJL402A2TE001231', of:'2027-01-10', op:231, av:90, arr:'2026-12-08', est:'2027-01-17', pact:'2027-01-12', resp:'Laura M.', acc:ACC_PORTA},
-  {id:2, pedido:'P-4603', fv:'3472', fped:'2026-12-02', cliente:'Fletes Río Bravo', equipo:"Plataforma 40' alta 2 ejes", tipo:'Plataforma', codigo:'FPLANA40ALTA2E', niv:'3JJA402A6TE001244', of:'2027-01-12', op:234, av:75, arr:'2026-12-10', est:'2027-01-18', pact:'2027-01-13', resp:'Diego R.', acc:['Piso antiderrapante','Juego de patines','Winche atornillable']},
-  {id:3, pedido:'P-4605', fv:'3474', fped:'2026-12-03', cliente:'Logística Valle Oriente', equipo:'Góndola 2 ejes', tipo:'Góndola', codigo:'FGONDOLAJJ2E', niv:'3JJG402A1TE000412', of:'2027-01-08', op:229, av:60, arr:'2026-12-09', est:'2027-01-22', pact:'2027-01-14', resp:'Laura M.', acc:['Eje retráctil']},
-  {id:4, pedido:'P-4602', fv:'3471', fped:'2026-12-01', cliente:'Fletes Río Bravo', equipo:"Plataforma 40' alta 2 ejes", tipo:'Plataforma', codigo:'FPLANA40ALTA2E', niv:'3JJA402A3TE001219', of:'2027-01-14', op:226, av:100, arr:'2026-12-05', est:'2027-01-13', pact:'2027-01-16', resp:'Diego R.', acc:['Piso antiderrapante','Juego de patines']},
-  {id:5, pedido:'P-4609', fv:'3478', fped:'2026-12-07', cliente:'Transportes Mezquital', equipo:'Dolly', tipo:'Dolly', codigo:'FDOLLY', niv:'3JJJ122A4TE001102', of:'2027-01-18', op:238, av:40, arr:'2026-12-15', est:'2027-01-22', pact:'2027-01-19', resp:'Ana P.', acc:[]},
-  {id:6, pedido:'P-4609', fv:'3478', fped:'2026-12-07', cliente:'Transportes Mezquital', equipo:'Dolly', tipo:'Dolly', codigo:'FDOLLY', niv:'3JJJ122A6TE001103', of:'2027-01-18', op:239, av:35, arr:'2026-12-15', est:'2027-01-23', pact:'2027-01-19', resp:'Ana P.', acc:[]},
-  {id:7, pedido:'P-4612', fv:'3481', fped:'2026-12-09', cliente:'Grupo Carga Huasteca', equipo:"Plataforma High Cube 40'", tipo:'Plataforma', codigo:'FPLANA40HQ2E', niv:'3JJA402A9TE001259', of:'2027-01-19', op:241, av:20, arr:'2026-12-18', est:'2027-01-27', pact:'2027-01-20', resp:'Diego R.', acc:['Juego de 8 rines y 8 llantas 22.5']},
-  {id:8, pedido:'P-4615', fv:'3484', fped:'2026-12-11', cliente:'Autotransportes Cerro Alto', equipo:"Chasis portacontenedor 20'", tipo:'Portacontenedor', codigo:'FPORTA20', niv:'3JJL202A3TE001270', of:'2027-01-29', op:243, av:55, arr:'2026-12-20', est:'2027-01-28', pact:'2027-01-29', resp:'Laura M.', acc:ACC_PORTA},
-  {id:9, pedido:'P-4618', fv:'3487', fped:'2026-12-14', cliente:'Fletes Río Bravo', equipo:"Roll-off 20'", tipo:'Portacontenedor', codigo:'FROLLOFF20', niv:'3JJL202A8TE001281', of:'2027-02-03', op:246, av:30, arr:'2027-01-05', est:'2027-02-04', pact:'2027-02-05', resp:'Diego R.', acc:[]},
-  {id:10, pedido:'P-4620', fv:'3489', fped:'2026-12-15', cliente:'Grupo Carga Huasteca', equipo:'Servicio a equipo de terceros', tipo:'Servicio a terceros', codigo:'SERV3', niv:'3ELDNMS44R6003390', of:'2027-01-22', op:247, av:50, arr:'2027-01-08', est:'2027-01-21', pact:'2027-01-22', resp:'Diego R.', acc:['Reparación']},
-  {id:11, pedido:'P-4631', fv:'3500', fped:'2027-01-12', cliente:'Logística Valle Oriente', equipo:"Burrita 40' 2 ejes", tipo:'Burrita', codigo:'FBURRITA40202E16P', niv:'', of:'2027-02-20', op:null, av:0, arr:'', est:'', pact:'', resp:'Sin asignar', acc:[]},
-  {id:12, pedido:'P-4633', fv:'3502', fped:'2027-01-13', cliente:'Transportes Mezquital', equipo:'Góndola 3 ejes', tipo:'Góndola', codigo:'FGONDOLAJJ3E', niv:'', of:'2027-02-26', op:null, av:0, arr:'', est:'', pact:'', resp:'Sin asignar', acc:[]},
-  {id:13, pedido:'P-4634', fv:'3503', fped:'2027-01-14', cliente:'Grupo Carga Huasteca', equipo:"Plataforma encortinada 40'", tipo:'Plataforma', codigo:'FPLANA402ECORTINA', niv:'', of:'2027-02-24', op:null, av:0, arr:'', est:'', pact:'', resp:'Ana P.', acc:[]},
-  {id:14, pedido:'P-4600', fv:'3469', fped:'2026-12-01', cliente:'Autotransportes Cerro Alto', equipo:'Dolly', tipo:'Dolly', codigo:'FDOLLY', niv:'3JJJ122A1TE001095', of:'2027-01-05', op:222, av:100, arr:'2026-12-03', est:'2027-01-06', pact:'2027-01-08', resp:'Laura M.', acc:[], ent:'07/01/2027'},
-  {id:15, pedido:'P-4604', fv:'3473', fped:'2026-12-02', cliente:'Transportes Mezquital', equipo:"Chasis portacontenedor 40'", tipo:'Portacontenedor', codigo:'FPORTA4020', niv:'3JJL402A8TE001226', of:'2027-01-09', op:225, av:100, arr:'2026-12-04', est:'2027-01-10', pact:'2027-01-11', resp:'Ana P.', acc:ACC_PORTA, ent:'12/01/2027'}
+  {id:1, pedido:'P-4601', fv:'3470', fped:'2026-12-01', cliente:'Autotransportes Cerro Alto', equipo:"Chasis portacontenedor 40'", tipo:'Portacontenedor', codigo:'FPORTA4020', niv:'3JJL402A2TE001231', of:'2027-01-10', op:231, av:90, arr:'2026-12-08', est:'2027-01-17', pact:'2027-01-12', resp:'Laura M.', acc:ACC_PORTA, origen:'fab'},
+  {id:2, pedido:'P-4603', fv:'3472', fped:'2026-12-02', cliente:'Fletes Río Bravo', equipo:"Plataforma 40' alta 2 ejes", tipo:'Plataforma', codigo:'FPLANA40ALTA2E', niv:'3JJA402A6TE001244', of:'2027-01-12', op:234, av:75, arr:'2026-12-10', est:'2027-01-18', pact:'2027-01-13', resp:'Diego R.', acc:['Piso antiderrapante','Juego de patines','Winche atornillable'], origen:'fab'},
+  {id:3, pedido:'P-4605', fv:'3474', fped:'2026-12-03', cliente:'Logística Valle Oriente', equipo:'Góndola 2 ejes', tipo:'Góndola', codigo:'FGONDOLAJJ2E', niv:'3JJG402A1TE000412', of:'2027-01-08', op:229, av:60, arr:'2026-12-09', est:'2027-01-22', pact:'2027-01-14', resp:'Laura M.', acc:['Eje retráctil'], origen:'fab'},
+  {id:4, pedido:'P-4602', fv:'3471', fped:'2026-12-01', cliente:'Fletes Río Bravo', equipo:"Plataforma 40' alta 2 ejes", tipo:'Plataforma', codigo:'FPLANA40ALTA2E', niv:'3JJA402A3TE001219', of:'2027-01-14', op:226, av:100, arr:'2026-12-05', est:'2027-01-13', pact:'2027-01-16', resp:'Diego R.', acc:['Piso antiderrapante','Juego de patines'], origen:'fab'},
+  {id:5, pedido:'P-4609', fv:'3478', fped:'2026-12-07', cliente:'Transportes Mezquital', equipo:'Dolly', tipo:'Dolly', codigo:'FDOLLY', niv:'3JJJ122A4TE001102', of:'2027-01-18', op:238, av:40, arr:'2026-12-15', est:'2027-01-22', pact:'2027-01-19', resp:'Ana P.', acc:[], origen:'fab'},
+  {id:6, pedido:'P-4609', fv:'3478', fped:'2026-12-07', cliente:'Transportes Mezquital', equipo:'Dolly', tipo:'Dolly', codigo:'FDOLLY', niv:'3JJJ122A6TE001103', of:'2027-01-18', op:239, av:35, arr:'2026-12-15', est:'2027-01-23', pact:'2027-01-19', resp:'Ana P.', acc:[], origen:'fab'},
+  {id:7, pedido:'P-4612', fv:'3481', fped:'2026-12-09', cliente:'Grupo Carga Huasteca', equipo:"Plataforma High Cube 40'", tipo:'Plataforma', codigo:'FPLANA40HQ2E', niv:'3JJA402A9TE001259', of:'2027-01-19', op:241, av:20, arr:'2026-12-18', est:'2027-01-27', pact:'2027-01-20', resp:'Diego R.', acc:['Juego de 8 rines y 8 llantas 22.5'], origen:'fab'},
+  {id:8, pedido:'P-4615', fv:'3484', fped:'2026-12-11', cliente:'Autotransportes Cerro Alto', equipo:"Chasis portacontenedor 20'", tipo:'Portacontenedor', codigo:'FPORTA20', niv:'3JJL202A3TE001270', of:'2027-01-29', op:243, av:55, arr:'2026-12-20', est:'2027-01-28', pact:'2027-01-29', resp:'Laura M.', acc:ACC_PORTA, origen:'fab'},
+  {id:9, pedido:'P-4618', fv:'3487', fped:'2026-12-14', cliente:'Fletes Río Bravo', equipo:"Roll-off 20'", tipo:'Portacontenedor', codigo:'FROLLOFF20', niv:'3JJL202A8TE001281', of:'2027-02-03', op:246, av:30, arr:'2027-01-05', est:'2027-02-04', pact:'2027-02-05', resp:'Diego R.', acc:[], origen:'fab'},
+  {id:10, pedido:'P-4620', fv:'3489', fped:'2026-12-15', cliente:'Grupo Carga Huasteca', equipo:'Servicio a equipo de terceros', tipo:'Servicio a terceros', codigo:'SERV3', niv:'3ELDNMS44R6003390', of:'2027-01-22', op:247, av:50, arr:'2027-01-08', est:'2027-01-21', pact:'2027-01-22', resp:'Diego R.', acc:['Reparación'], origen:'serv'},
+  {id:11, pedido:'P-4631', fv:'3500', fped:'2027-01-12', cliente:'Logística Valle Oriente', equipo:"Burrita 40' 2 ejes", tipo:'Burrita', codigo:'FBURRITA40202E16P', niv:'', of:'2027-02-20', op:null, av:0, arr:'', est:'', pact:'', resp:'Sin asignar', acc:[], origen:null},
+  {id:12, pedido:'P-4633', fv:'3502', fped:'2027-01-13', cliente:'Transportes Mezquital', equipo:'Góndola 3 ejes', tipo:'Góndola', codigo:'FGONDOLAJJ3E', niv:'', of:'2027-02-26', op:null, av:0, arr:'', est:'', pact:'', resp:'Ana P.', acc:[], origen:null},
+  {id:13, pedido:'P-4634', fv:'3503', fped:'2027-01-14', cliente:'Grupo Carga Huasteca', equipo:"Plataforma encortinada 40'", tipo:'Plataforma', codigo:'FPLANA402ECORTINA', niv:'', of:'2027-02-24', op:null, av:0, arr:'', est:'', pact:'', resp:'Ana P.', acc:[], origen:null},
+  {id:16, pedido:'P-4635', fv:'3504', fped:'2027-01-14', cliente:'Fletes Río Bravo', equipo:"Plataforma 40' alta 2 ejes", tipo:'Plataforma', codigo:'FPLANA40ALTA2E', niv:'', of:'2027-02-12', op:null, av:0, arr:'', est:'', pact:'', resp:'Diego R.', acc:['Juego de patines'], origen:null},
+  {id:14, pedido:'P-4600', fv:'3469', fped:'2026-12-01', cliente:'Autotransportes Cerro Alto', equipo:'Dolly', tipo:'Dolly', codigo:'FDOLLY', niv:'3JJJ122A1TE001095', of:'2027-01-05', op:222, av:100, arr:'2026-12-03', est:'2027-01-06', pact:'2027-01-08', resp:'Laura M.', acc:[], origen:'fab', ent:'07/01/2027'},
+  {id:15, pedido:'P-4604', fv:'3473', fped:'2026-12-02', cliente:'Transportes Mezquital', equipo:"Chasis portacontenedor 40'", tipo:'Portacontenedor', codigo:'FPORTA4020', niv:'3JJL402A8TE001226', of:'2027-01-09', op:225, av:100, arr:'2026-12-04', est:'2027-01-10', pact:'2027-01-11', resp:'Ana P.', acc:ACC_PORTA, origen:'fab', ent:'12/01/2027'}
+];
+const INVBASE = [
+  {niv:'3JJG403A5TE000398', equipo:'Gondola 3E', estado:'Nuevo', cal:'Liberado', ubic:'Allende', patio:'Patio Allende', pos:'B-04', asig:'Libre', fv:''},
+  {niv:'3JJA402A0TE001190', equipo:"Plataforma Alta 40'", estado:'Nuevo', cal:'Liberado', ubic:'Almacén Escobedo', patio:'Patio Escobedo', pos:'C-11', asig:'Libre', fv:''},
+  {niv:'3JJA402A5TE001201', equipo:"Plataforma Alta 40'", estado:'Nuevo', cal:'Cuarentena', ubic:'Planta Escobedo', patio:'Patio Planta', pos:'A-03', asig:'Libre', fv:''},
+  {niv:'3JJE402A2TE000187', equipo:'Encortinada', estado:'Nuevo', cal:'Cuarentena', ubic:'Cadereyta', patio:'Patio Cadereyta', pos:'A-02', asig:'Libre', fv:''},
+  {niv:'3JJL402A9TE001198', equipo:"Portacontenedor 40-20'", estado:'Nuevo', cal:'Liberado', ubic:'Altamira', patio:'Patio Altamira', pos:'D-07', asig:'Libre', fv:''},
+  {niv:'3JJL202A4SE000912', equipo:"Portacontenedor 20'", estado:'Usado', cal:'Liberado', ubic:'Manzanillo', patio:'Patio Manzanillo', pos:'A-15', asig:'Libre', fv:''},
+  {niv:'3JJJ122A0TE001445', equipo:'Dolly', estado:'Nuevo', cal:'Cuarentena', ubic:'Allende', patio:'Patio Allende', pos:'No mapeado', asig:'Asignado', fv:'3466'},
+  {niv:'3JJC532A6TE001744', equipo:"Caja Seca 53'", estado:'Nuevo', cal:'Liberado', ubic:'Entregado a cliente', patio:'—', pos:'—', asig:'Asignado', fv:'3460'},
+  {niv:'3JJJ122A1TE001095', equipo:'Dolly', estado:'Nuevo', cal:'Liberado', ubic:'Entregado a cliente', patio:'—', pos:'—', asig:'Asignado', fv:'3469'},
+  {niv:'3JJL402A8TE001226', equipo:"Portacontenedor 40-20'", estado:'Nuevo', cal:'Liberado', ubic:'Entregado a cliente', patio:'—', pos:'—', asig:'Asignado', fv:'3473'},
+  {niv:'3JJA402A3TE001219', equipo:"Plataforma Alta 40'", estado:'Nuevo', cal:'Liberado', ubic:'Planta Escobedo', patio:'Patio de terminados', pos:'T-02', asig:'Asignado', fv:'3471'}
 ];
 const RESPS = ['Laura M.', 'Diego R.', 'Ana P.', 'Sin asignar'];
 const MOTIVOS = ['Retraso en producción', 'Falta de material', 'Cambio solicitado por el cliente', 'Anticipo o pago pendiente', 'Otro'];
+const MODOS = ['Cliente recoge en planta', 'Entrega con transporte JJForza', 'Transporte contratado por el cliente'];
 const SEM = {
   atr:['Atrasado','s-atr',0], rie:['En riesgo','s-rie',1], lis:['Lista para entrega','s-lis',2],
   prog:['Entrega programada','s-prog',3], tie:['En tiempo','s-tie',4], sin:['Sin fecha pactada','s-sin',5], ent:['Entregado','s-ent',6]
 };
-const MODOS = ['Cliente recoge en planta', 'Entrega con transporte JJForza', 'Transporte contratado por el cliente'];
-const STEPS = ['En producción', 'Lista para entrega', 'Entrega programada', 'Entregado'];
-const stage = e => e.entregado ? 3 : e.entProg ? 2 : e.av >= 100 ? 1 : 0;
+const ORIG = {fab:'Fabricación', stock:'Stock', serv:'Servicio', null:'Por decidir'};
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const toD = iso => { if (!iso) return null; const p = iso.split('-').map(Number); return new Date(p[0], p[1]-1, p[2]); };
@@ -226,16 +268,23 @@ const dias = iso => Math.round((toD(iso) - HOY) / 86400000);
 const ahora = () => '15/01/2027 ' + new Date().toLocaleTimeString('es-MX', {hour:'2-digit', minute:'2-digit'});
 
 function seed() {
-  return BASE.map(e => ({...e, entregado:!!e.ent, fent:e.ent || '', entProg:null, coms: e.id === 1 ? [
-      {a:'Diego R. · Producción', t:'14/01/2027 17:10', x:'Falta pintura final y pruebas eléctricas; estimamos terminar el domingo 17.'},
-      {a:'Laura M. · Ventas', t:'12/01/2027 09:35', x:'El cliente pregunta por la entrega; le avisé que hay unos días de retraso.'}] : [],
-    hist: (e.ent ? [{t:'Equipo entregado', m:e.resp + ' · ' + e.ent, x:'Se entregó al cliente.'}] : []).concat(e.pact ? [{t:'Fecha pactada: ' + fmt(e.pact), m:e.resp + ' · ' + fmt(e.fped), x:'Primera fecha acordada con el cliente.'}] : [])
-  }));
+  return {
+    eq: BASE.map(e => ({...e, entregado:!!e.ent, fent:e.ent || '', entProg:null,
+      coms: e.id === 1 ? [
+        {a:'Diego R. · Producción', t:'14/01/2027 17:10', x:'Falta pintura final y pruebas eléctricas; estimamos terminar el domingo 17.'},
+        {a:'Laura M. · Ventas', t:'12/01/2027 09:35', x:'El cliente pregunta por la entrega; le avisé que hay unos días de retraso.'}] : [],
+      hist: (e.ent ? [{t:'Equipo entregado', m:e.resp + ' · ' + e.ent, x:'Se entregó al cliente.'}] : [])
+        .concat(e.pact ? [{t:'Fecha pactada: ' + fmt(e.pact), m:e.resp + ' · ' + fmt(e.fped), x:'Primera fecha acordada con el cliente.'}] : [])
+        .concat(e.origen === null ? [{t:'Folio recibido del sync', m:'Sync Servinet · ' + fmt(e.fped), x:'Pendiente decidir si se surte de stock o se fabrica.'}] : [])
+    })),
+    inv: INVBASE.map(u => ({...u}))
+  };
 }
-let D;
-try { D = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { D = seed(); }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || seed(); } catch (e) { S = seed(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
+const unidad = e => e.niv ? S.inv.find(u => u.niv === e.niv) : null;
 function sem(e) {
   if (e.entregado) return 'ent';
   if (!e.pact) return 'sin';
@@ -246,74 +295,142 @@ function sem(e) {
   return 'tie';
 }
 const pill = k => `<span class="pill ${SEM[k][1]}"><i></i>${SEM[k][0]}</span>`;
+const origTag = e => e.origen === null ? '<span class="pill s-dec"><i></i>Por decidir</span>' : `<span class="tag2">${ORIG[e.origen]}</span>`;
+const STEPS = {
+  fab:['En producción','Lista para entrega','Entrega programada','Entregado'],
+  serv:['En taller','Lista para entrega','Entrega programada','Entregado'],
+  stock:['Asignada de stock','Lista para entrega','Entrega programada','Entregado']
+};
+function stage(e) {
+  if (e.entregado) return 3;
+  if (e.entProg) return 2;
+  if (e.av >= 100) return 1;
+  return 0;
+}
+function ubicTxt(e) {
+  const u = unidad(e);
+  if (u) return [u.ubic, u.patio, u.pos].filter(x => x && x !== '—').join(' · ');
+  if (e.entregado) return 'Entregado a cliente';
+  if (e.origen === 'fab' || e.origen === 'serv') return e.av >= 100 ? 'Planta Escobedo · Patio de terminados' : 'Planta Escobedo · en producción';
+  return 'Sin unidad todavía';
+}
 
-let F = {s:'todos', q:'', tipo:'Todos', resp:'Todos'}, view = 'tablero', cur = null, form = null;
-let dform = null;
+let F = {s:'todos', q:'', tipo:'Todos', resp:'Todos'}, IF = 'todas', view = 'tablero', cur = null, form = null, dform = null, aform = null;
 const $ = id => document.getElementById(id);
 let toastT;
-function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2400); }
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600); }
 
 function renderTablero() {
-  const activos = D.filter(e => !e.entregado);
-  const ent = D.filter(e => e.entregado);
+  const activos = S.eq.filter(e => !e.entregado);
+  const ent = S.eq.filter(e => e.entregado);
   const folios = new Set(activos.map(e => e.pedido)).size;
   $('syncInfo').textContent = `${activos.length} unidades activas de ${folios} folios · solo pedidos dados de alta desde el 01/12/2026`;
   const base = view === 'entregados' ? ent : activos;
   $('tTitle').textContent = view === 'entregados' ? 'Equipos entregados' : 'Equipos en seguimiento';
+  $('how').hidden = view === 'entregados';
   const cnt = k => activos.filter(e => sem(e) === k).length;
-  const k = [['todos','Unidades activas',activos.length,`de ${folios} folios`],['atr','Atrasadas',cnt('atr'),'pasó la fecha pactada'],['rie','En riesgo',cnt('rie'),'avance bajo para la fecha'],['lis','Listas para entrega',cnt('lis'),'OP al 100%, sin programar'],['prog','Entrega programada',cnt('prog'),'con fecha y modalidad'],['tie','En tiempo',cnt('tie'),'avance acorde a la fecha'],['sin','Sin fecha pactada',cnt('sin'),'pendientes de acordar']];
-  $('kpis').innerHTML = view === 'entregados' ? `<div class="kpi all" style="cursor:default"><small>Unidades entregadas</small><div class="num">${ent.length}</div><small>unidades</small></div>` :
-    k.map(([id,l,n,s]) => `<button type="button" class="kpi${id==='todos'?' all':''}${F.s===id?' on':''}" data-s="${id}" aria-pressed="${F.s===id}"><small>${l}</small><div class="num">${n}</div><small>${s}</small></button>`).join('');
+  const dec = activos.filter(e => e.origen === null).length;
+  const k = [['todos','Unidades activas',activos.length,`de ${folios} folios`,'all'],['dec','Por decidir',dec,'¿stock o fabricar?','dec'],['atr','Atrasadas',cnt('atr'),'pasó la fecha pactada',''],['rie','En riesgo',cnt('rie'),'avance bajo para la fecha',''],['lis','Listas para entrega',cnt('lis'),'sin programar',''],['prog','Entrega programada',cnt('prog'),'con fecha y modalidad',''],['tie','En tiempo',cnt('tie'),'acorde a la fecha',''],['sin','Sin fecha pactada',cnt('sin'),'pendientes de acordar','']];
+  $('kpis').innerHTML = view === 'entregados' ? `<div class="kpi all" style="cursor:default"><small>Unidades entregadas</small><div class="num">${ent.length}</div><small>desde el 01/12/2026</small></div>` :
+    k.map(([id,l,n,s,c]) => `<button type="button" class="kpi ${c}${F.s===id?' on':''}" data-s="${id}" aria-pressed="${F.s===id}"><small>${l}</small><div class="num">${n}</div><small>${s}</small></button>`).join('');
   const q = F.q.trim().toLowerCase();
-  const rows = base.filter(e => (view === 'entregados' || F.s === 'todos' || sem(e) === F.s)
+  const rows = base.filter(e => (view === 'entregados' || F.s === 'todos' || (F.s === 'dec' ? e.origen === null : sem(e) === F.s))
       && (F.tipo === 'Todos' || e.tipo === F.tipo) && (F.resp === 'Todos' || e.resp === F.resp)
       && (!q || [e.pedido, 'fv ' + e.fv, e.fv, e.cliente, e.niv, e.equipo].join(' ').toLowerCase().includes(q)))
-    .sort((a, b) => SEM[sem(a)][2] - SEM[sem(b)][2] || (a.pact || '9').localeCompare(b.pact || '9'));
+    .sort((a, b) => (a.origen === null ? -1 : 0) - (b.origen === null ? -1 : 0) || SEM[sem(a)][2] - SEM[sem(b)][2] || (a.pact || '9').localeCompare(b.pact || '9'));
+  const av = e => e.origen === 'stock' ? '<span class="sub">No aplica (stock)</span>' : e.origen === null ? '<span class="sub">—</span>' :
+    `<div class="bar"><div><span class="fill" style="width:${e.av}%"></span></div><span style="font-size:13px;min-width:34px;text-align:right">${e.av}%</span></div>`;
   $('rows').innerHTML = rows.length ? rows.map(e => `<tr data-id="${e.id}">
     <td>${pill(sem(e))}</td>
     <td style="white-space:nowrap"><button type="button" class="link" data-id="${e.id}">${esc(e.pedido)}</button><div class="sub">FV ${esc(e.fv)}</div></td>
     <td>${esc(e.cliente)}</td>
-    <td>${esc(e.equipo)}<div class="sub mono">${esc(e.niv || 'NIV pendiente')}</div></td>
+    <td>${esc(e.equipo)}<div class="sub mono">${esc(e.niv || 'Sin NIV asignado')}</div></td>
+    <td>${origTag(e)}</td>
     <td class="r sub">${fmt(e.of)}</td>
     <td class="r"><b>${e.entregado ? 'Entregado ' + esc(e.fent) : fmt(e.pact)}</b></td>
-    <td><div class="bar"><div><span class="fill" style="width:${e.av}%"></span></div><span style="font-size:13px;min-width:34px;text-align:right">${e.av}%</span></div><div class="sub">${e.op ? (e.av >= 100 ? 'Terminada' : 'En proceso') : 'OP sin abrir'}</div></td>
+    <td>${av(e)}</td>
     <td style="white-space:nowrap">${esc(e.resp)}</td></tr>`).join('')
-    : `<tr><td colspan="8" class="empty">No hay unidades con estos filtros.</td></tr>`;
+    : `<tr><td colspan="9" class="empty">No hay unidades con estos filtros.</td></tr>`;
   $('cards').innerHTML = rows.length ? rows.map(e => `<button type="button" class="ceq" data-id="${e.id}">
-    <span class="r1">${pill(sem(e))}<span class="fol">${esc(e.pedido)} <span class="sub">· FV ${esc(e.fv)}</span></span></span>
+    <span class="r1">${pill(sem(e))}${origTag(e)}<span class="fol">${esc(e.pedido)} <span class="sub">· FV ${esc(e.fv)}</span></span></span>
     <span class="eq">${esc(e.equipo)}</span>
-    <span class="sub mono">${esc(e.niv || 'NIV pendiente')} · <span style="font-family:Inter,sans-serif">${esc(e.cliente)}</span></span>
+    <span class="sub"><span class="mono">${esc(e.niv || 'Sin NIV asignado')}</span> · ${esc(e.cliente)}</span>
     <span class="dt"><span>Pactada <b>${e.entregado ? 'Entregado ' + esc(e.fent) : fmt(e.pact)}</b></span><span>Servinet ${fmt(e.of)}</span></span>
-    <span class="bar"><div><span class="fill" style="width:${e.av}%"></span></div><span style="font-size:13px;min-width:34px;text-align:right">${e.av}%</span></span>
-    <span class="sub">${esc(e.resp)} · ${e.op ? (e.av >= 100 ? 'OP terminada' : 'OP en proceso') : 'OP sin abrir'}</span>
+    ${av(e)}
+    <span class="sub">${esc(e.resp)} · ${esc(ubicTxt(e))}</span>
   </button>`).join('') : '<p class="empty">No hay unidades con estos filtros.</p>';
   $('foot').textContent = `Mostrando ${rows.length} de ${base.length} unidades.`;
+}
+
+function renderInventario() {
+  const fl = {todas:['Todas', () => true], libres:['Libres y liberadas', u => u.asig === 'Libre' && u.cal === 'Liberado'], cuar:['En cuarentena', u => u.cal === 'Cuarentena'], asig:['Asignadas', u => u.asig === 'Asignado' && u.ubic !== 'Entregado a cliente'], ent:['Entregadas', u => u.ubic === 'Entregado a cliente']};
+  $('ichips').innerHTML = Object.entries(fl).map(([k, [l, f]]) => `<button type="button" data-if="${k}" aria-pressed="${IF===k}">${l} · ${S.inv.filter(f).length}</button>`).join('');
+  const list = S.inv.filter(fl[IF][1]);
+  $('irows').innerHTML = list.length ? list.map(u => {
+    const e = S.eq.find(x => x.niv === u.niv);
+    return `<tr><td><b>${esc(u.equipo)}</b></td><td class="mono">${esc(u.niv)}</td><td>${esc(u.estado)}</td>
+      <td>${u.cal === 'Liberado' ? '<span class="pill s-lis"><i></i>Liberado</span>' : '<span class="pill s-rie"><i></i>Cuarentena</span>'}</td>
+      <td>${esc([u.ubic, u.patio, u.pos].filter(x => x && x !== '—').join(' · '))}</td>
+      <td>${u.asig === 'Libre' ? '<span class="sub">Libre</span>' : `Asignado · FV ${esc(u.fv)}${e ? ` <button type="button" class="link" data-id="${e.id}">${esc(e.pedido)}</button>` : ''}`}</td></tr>`;
+  }).join('') : '<tr><td colspan="6" class="empty">Sin unidades.</td></tr>';
+  $('ifoot').textContent = `Mostrando ${list.length} de ${S.inv.length} unidades.`;
 }
 
 function opts(sel, list, val) { sel.innerHTML = list.map(o => `<option${o===val?' selected':''}>${esc(o)}</option>`).join(''); }
 
 function renderDetalle() {
-  const e = D.find(x => x.id === cur); if (!e) return;
-  const k = sem(e), d = e.pact ? dias(e.pact) : null, st = stage(e);
+  const e = S.eq.find(x => x.id === cur); if (!e) return;
+  const k = sem(e), d = e.pact ? dias(e.pact) : null, st = stage(e), u = unidad(e);
   const nota = !e.pact ? 'aún no se acuerda con el cliente' : e.entregado ? 'entregado el ' + e.fent : d < 0 ? `vencida hace ${-d} ${d===-1?'día':'días'}` : d === 0 ? 'vence hoy' : `faltan ${d} ${d===1?'día':'días'}`;
-  const f = form, g = dform;
+  const f = form, g = dform, a = aform;
+
+  // Origen: decidir stock o fabricar
+  let origen = '';
+  if (e.origen === null) {
+    const eqName = MAP[e.codigo];
+    const cands = eqName ? S.inv.filter(x => x.equipo === eqName && x.ubic !== 'Entregado a cliente') : [];
+    const libres = cands.filter(x => x.asig === 'Libre' && x.cal === 'Liberado');
+    origen = `<section class="card decide" aria-labelledby="ho"><div class="ctop"><h2 id="ho">¿Surtir de stock o fabricar?</h2><span class="tag">Se decide en el Portal</span></div>
+      <p class="sub" style="margin:0 0 12px">Equivalencia: <span class="mono">${esc(e.codigo)}</span> → ${eqName ? `<b>${esc(eqName)}</b> en inventario` : '<b>sin equivalencia</b> en el catálogo de inventario'} <span class="tag2">por validar</span></p>
+      ${cands.length ? cands.map(x => { const ok = x.asig === 'Libre' && x.cal === 'Liberado';
+        return `<div class="opt${ok ? '' : ' no'}"><div><b class="mono">${esc(x.niv)}</b> · ${esc(x.estado)}<div class="sub">${esc([x.ubic, x.patio, x.pos].join(' · '))}</div></div>
+        ${ok ? `<button type="button" class="btn pri" data-asig="${esc(x.niv)}">Asignar esta unidad</button>` : `<span class="sub">${x.asig !== 'Libre' ? 'Asignada a FV ' + esc(x.fv) : 'En cuarentena: no disponible'}</span>`}</div>`; }).join('')
+        : `<p style="margin:0 0 10px">No hay unidades de este equipo en inventario.</p>`}
+      <div class="btnrow" style="margin-top:6px"><button type="button" class="btn${libres.length ? '' : ' dark'}" id="fabricar">Mandar a fabricar</button></div>
+      <p class="sub" style="margin:10px 0 0">${libres.length ? `${libres.length} unidad${libres.length > 1 ? 'es' : ''} libre${libres.length > 1 ? 's' : ''} y liberada${libres.length > 1 ? 's' : ''}. ` : ''}Fase futura (por platicar con el equipo): si se fabrica y faltan materiales, avisar a Compras.</p>
+    </section>`;
+  }
+
+  // Estatus de entrega
   let ent = '';
-  if (st === 0) ent = `<p class="sub" style="margin:0">Pasa a «Lista para entrega» cuando Servinet reporte la orden de producción al 100% (hoy ${e.av}%).</p>`;
-  if (st === 1 && !g) ent = `<div class="btnrow"><button type="button" class="btn pri" id="progOpen">Programar entrega</button></div>`;
-  if (st === 2 && !g) ent = `${e.pact && e.entProg.fecha > e.pact ? `<p class="err" style="margin:0 0 10px;font-weight:600">La entrega queda después de la fecha pactada (${fmt(e.pact)}): conviene reprogramar la fecha con el cliente.</p>` : ''}<dl style="margin-bottom:12px"><dt>Fecha programada</dt><dd><b>${fmt(e.entProg.fecha)}</b></dd><dt>Modalidad</dt><dd>${esc(e.entProg.modo)}</dd>${e.entProg.nota ? `<dt>Nota</dt><dd>${esc(e.entProg.nota)}</dd>` : ''}</dl>
-    <div class="btnrow"><button type="button" class="btn dark" id="confirm">Confirmar entrega</button><button type="button" class="btn" id="progOpen">Cambiar programación</button></div>`;
-  if (st === 3) ent = `<p style="margin:0">Entregado el <b>${esc(e.fent)}</b>.</p>`;
-  if (g) ent = `<form class="form" id="frmEnt" novalidate style="margin-top:0;padding-top:0;border:0">
+  const steps = STEPS[e.origen || 'fab'];
+  if (e.origen !== null) {
+    if (st === 0) ent = e.origen === 'stock' ? `<p class="sub" style="margin:0">La unidad está en cuarentena; pasa a «Lista para entrega» cuando Calidad la libere.</p>` :
+      `<p class="sub" style="margin:0 0 12px">Pasa a «Lista para entrega» cuando el avance llegue a 100%. Lo registra Torre de control; Servinet confirma al cerrar la orden de producción.</p>
+       ${a ? '' : `<div class="btnrow"><button type="button" class="btn pri" id="avOpen">Registrar avance (Torre de control)</button></div>`}`;
+    if (st === 1 && !g) ent = `<div class="btnrow"><button type="button" class="btn pri" id="progOpen">Programar entrega</button></div>`;
+    if (st === 2 && !g) ent = `${e.pact && e.entProg.fecha > e.pact ? `<p class="err" style="margin:0 0 10px;font-weight:600">La entrega queda después de la fecha pactada (${fmt(e.pact)}): conviene reprogramar la fecha con el cliente.</p>` : ''}
+      <dl style="margin-bottom:12px"><dt>Fecha programada</dt><dd><b>${fmt(e.entProg.fecha)}</b></dd><dt>Modalidad</dt><dd>${esc(e.entProg.modo)}</dd>${e.entProg.nota ? `<dt>Nota</dt><dd>${esc(e.entProg.nota)}</dd>` : ''}</dl>
+      <div class="btnrow"><button type="button" class="btn dark" id="confirm">Confirmar entrega</button><button type="button" class="btn" id="progOpen">Cambiar programación</button></div>`;
+    if (st === 3) ent = `<p style="margin:0">Entregado el <b>${esc(e.fent)}</b>.</p>`;
+    if (a) ent += `<form class="form" id="frmAv" novalidate style="margin-top:12px">
+      <label class="fld">Avance actual<select id="aPct">${[10,20,30,40,50,60,70,80,90,100].filter(p => p > e.av).map(p => `<option${p===a.pct?' selected':''} value="${p}">${p}%</option>`).join('')}</select></label>
+      <label class="fld wide">Nota de avance<textarea id="aNota" rows="2" placeholder="Qué se terminó, qué falta">${esc(a.nota)}</textarea></label>
+      <div class="end wide"><button type="button" class="btn" id="avCancel">Cancelar</button><button type="submit" class="btn dark">Guardar avance</button></div></form>`;
+    if (g) ent = `<form class="form" id="frmEnt" novalidate style="margin-top:0;padding-top:0;border:0">
       <label class="fld">Fecha de entrega programada<input type="date" id="eFecha" value="${esc(g.fecha)}" min="${HOY_ISO}"></label>
       <label class="fld">Modalidad<select id="eModo">${MODOS.map(m => `<option${m===g.modo?' selected':''}>${esc(m)}</option>`).join('')}</select></label>
       <label class="fld wide">Nota para la entrega<textarea id="eNota" rows="2" placeholder="Quién recoge, horario, documentos">${esc(g.nota)}</textarea></label>
       <div class="end wide"><span class="err" id="eErr"></span><button type="button" class="btn" id="entCancel">Cancelar</button><button type="submit" class="btn dark">Guardar programación</button></div>
     </form>`;
+  }
+
   $('vDetalle').innerHTML = `
-  <nav class="crumb" aria-label="Ruta"><button type="button" class="btn" id="back">← Volver al tablero</button><span>${esc(e.pedido)} · FV ${esc(e.fv)}</span><span>/</span><span class="mono">${esc(e.niv || 'NIV pendiente')}</span></nav>
-  <div class="dhead"><div><h1>${esc(e.equipo)}</h1><p>${esc(e.cliente)} · NIV <span class="mono" style="color:var(--ink)">${esc(e.niv || 'pendiente')}</span></p></div>
+  <nav class="crumb" aria-label="Ruta"><button type="button" class="btn" id="back">← Volver</button><span>${esc(e.pedido)} · FV ${esc(e.fv)}</span><span>/</span><span class="mono">${esc(e.niv || 'Sin NIV asignado')}</span></nav>
+  <div class="dhead"><div><h1>${esc(e.equipo)}</h1><p>${esc(e.cliente)} · ${origTag(e)}</p></div>
     <div class="acts">${pill(k)}${e.entregado ? '' : `<button type="button" class="btn pri" id="openF">${e.pact ? 'Reprogramar fecha' : 'Pactar fecha'}</button>`}</div></div>
   <div class="cols"><div class="left">
+    ${origen}
     <section class="card portal" aria-labelledby="hs"><div class="ctop"><h2 id="hs">Seguimiento</h2><span class="tag">Se captura en el Portal</span></div>
       <div class="trio">
         <div><div class="lab">Fecha de entrega pactada</div><div class="num">${fmt(e.pact)}</div><div class="lab">${nota}</div></div>
@@ -328,10 +445,10 @@ function renderDetalle() {
         <div class="end"><span class="err" id="fErr"></span><button type="button" class="btn" id="cancel">Cancelar</button><button type="submit" class="btn dark">Guardar fecha</button></div>
       </form>` : ''}
     </section>
-    <section class="card portal" aria-labelledby="he"><div class="ctop"><h2 id="he">Estatus de entrega</h2><span class="tag">Se captura en el Portal</span></div>
-      <div class="steps">${STEPS.map((s, i) => `<div class="step ${i < st ? 'done' : i === st ? 'cur' : ''}"${i === st ? ' aria-current="step"' : ''}><span>${i < st ? '✓' : i + 1}</span>${s}</div>`).join('')}</div>
+    ${e.origen !== null ? `<section class="card portal" aria-labelledby="he"><div class="ctop"><h2 id="he">Estatus de entrega</h2><span class="tag">Se captura en el Portal</span></div>
+      <div class="steps">${steps.map((s, i) => `<div class="step ${i < st ? 'done' : i === st ? 'cur' : ''}"${i === st ? ' aria-current="step"' : ''}><span>${i < st ? '✓' : i + 1}</span>${s}</div>`).join('')}</div>
       ${ent}
-    </section>
+    </section>` : ''}
     <section class="card" aria-labelledby="hh"><h2 id="hh">Historial</h2>
       ${e.hist.length ? `<ol class="tl">${e.hist.map(h => `<li><i></i><div><b>${esc(h.t)}</b><div class="sub">${esc(h.m)}</div><div>${esc(h.x)}</div></div></li>`).join('')}</ol>` : '<p class="sub" style="margin:0">Sin movimientos todavía.</p>'}
     </section>
@@ -341,58 +458,71 @@ function renderDetalle() {
       <div style="display:flex;justify-content:flex-end;margin-top:10px"><button type="button" class="btn" id="addCom">Publicar comentario</button></div>
     </section>
   </div>
-  <aside class="aside" aria-labelledby="hsv"><div><h2 id="hsv">Desde Servinet</h2><div class="lab">Solo lectura · sincronizado hoy 02:00 a.m.</div></div>
-    <dl><dt>Pedido</dt><dd><b>${esc(e.pedido)}</b> · ${fmt(e.fped)}</dd><dt>Folio de venta</dt><dd>${esc(e.fv)}</dd><dt>Cliente</dt><dd>${esc(e.cliente)}</dd><dt>Código</dt><dd class="mono">${esc(e.codigo)}</dd></dl>
-    <div class="sec"><b>Orden de fabricación 1</b><dl><dt>Estatus</dt><dd>${e.av >= 100 ? 'Cerrada' : 'Abierta'}</dd><dt>Compromiso</dt><dd>${fmt(e.of)}</dd></dl></div>
-    <div class="sec"><b>${e.op ? 'Orden de producción ' + e.op : 'Orden de producción'}</b>${e.op ? `
-      <div class="bar" style="margin-bottom:8px"><div style="background:#fff;height:10px"><span class="fill" style="width:${e.av}%"></span></div><b style="margin:0">${e.av}%</b></div>
-      <dl><dt>Estatus</dt><dd>${e.av >= 100 ? 'Terminada' : 'En proceso'}</dd><dt>Arranque</dt><dd>${fmt(e.arr)}</dd><dt>Término estimado</dt><dd>${fmt(e.est)}</dd></dl>` : '<p class="sub" style="margin:0">Aún no se abre en Servinet.</p>'}
-      ${e.av < 100 && !e.entregado ? `<button type="button" class="sim" id="sim" style="margin-top:12px">Simular avance +25% (solo demo)</button><div class="lab" style="margin-top:4px">Imita lo que traería el sync nocturno desde Servinet.</div>` : ''}</div>
-    <div class="sec"><b>Accesorios del pedido</b>${e.acc.length ? `<ul>${e.acc.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : '<p class="sub" style="margin:0">Sin accesorios.</p>'}</div>
-  </aside></div>`;
+  <div class="aside">
+    <section class="box" aria-labelledby="hu" style="background:#fff;border:1.5px solid var(--hot)"><div><h2 id="hu">Ubicación de la unidad</h2><div class="lab">Inventario en el Portal (antes Excel)</div></div>
+      ${u ? `<dl><dt>NIV</dt><dd class="mono">${esc(u.niv)}</dd><dt>Ubicación</dt><dd><b>${esc(u.ubic)}</b></dd><dt>Patio</dt><dd>${esc(u.patio)}</dd><dt>Posición</dt><dd>${esc(u.pos)}</dd><dt>Estado</dt><dd>${esc(u.estado)}</dd><dt>Calidad</dt><dd>${esc(u.cal)}</dd></dl>`
+        : `<p style="margin:0">${esc(ubicTxt(e))}</p><p class="sub" style="margin:0">${e.origen === null ? 'Se define al asignar una unidad de stock o al fabricarla.' : 'Entra al inventario con su NIV cuando producción la termina.'}</p>`}
+    </section>
+    <section class="box" aria-labelledby="hsv"><div><h2 id="hsv">Desde Servinet</h2><div class="lab">Solo lectura · sincronizado hoy 02:00 a.m.</div></div>
+      <dl><dt>Pedido</dt><dd><b>${esc(e.pedido)}</b> · ${fmt(e.fped)}</dd><dt>Folio de venta</dt><dd>${esc(e.fv)}</dd><dt>Cliente</dt><dd>${esc(e.cliente)}</dd><dt>Código</dt><dd class="mono">${esc(e.codigo)}</dd></dl>
+      <div class="sec"><b class="t">Orden de fabricación 1</b><dl><dt>Estatus</dt><dd>${e.origen !== 'stock' && e.av >= 100 ? 'Cerrada' : 'Abierta'}</dd><dt>Compromiso</dt><dd>${fmt(e.of)}</dd></dl></div>
+      <div class="sec"><b class="t">Orden de producción</b>${e.op ? `<dl><dt>Folio</dt><dd>${e.op}</dd><dt>Estatus</dt><dd>${e.av >= 100 ? 'Terminada' : 'En proceso'}</dd><dt>Arranque</dt><dd>${fmt(e.arr)}</dd><dt>Término estimado</dt><dd>${fmt(e.est)}</dd></dl>` : `<p class="sub" style="margin:0">${e.origen === 'stock' ? 'No aplica: se surte de stock.' : 'Aún no se abre en Servinet.'}</p>`}</div>
+      <div class="sec"><b class="t">Accesorios del pedido</b>${e.acc.length ? `<ul>${e.acc.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '<p class="sub" style="margin:0">Sin accesorios.</p>'}</div>
+    </section>
+  </div></div>`;
 }
 
 function show(v, id) {
   view = v; if (id != null) cur = id;
-  $('vTablero').hidden = v === 'detalle';
+  $('vTablero').hidden = !(v === 'tablero' || v === 'entregados');
+  $('vInventario').hidden = v !== 'inventario';
   $('vDetalle').hidden = v !== 'detalle';
-  document.querySelectorAll('[data-go]').forEach(b => b.toggleAttribute('aria-current', b.dataset.go === (v === 'detalle' ? 'tablero' : v)));
-  document.querySelectorAll('[data-go][aria-current]').forEach(b => b.setAttribute('aria-current', 'page'));
-  if (v === 'detalle') renderDetalle(); else renderTablero();
+  document.querySelectorAll('[data-go]').forEach(b => { if (b.dataset.go === v) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  if (v === 'detalle') renderDetalle(); else if (v === 'inventario') renderInventario(); else renderTablero();
   window.scrollTo(0, 0);
 }
+const open = id => { form = null; dform = null; aform = null; show('detalle', id); };
 
-// Filtros
 opts($('fTipo'), ['Todos', ...new Set(BASE.map(e => e.tipo))], 'Todos');
 opts($('fResp'), ['Todos', ...RESPS], 'Todos');
 $('q').addEventListener('input', ev => { F.q = ev.target.value; renderTablero(); });
 $('fTipo').addEventListener('change', ev => { F.tipo = ev.target.value; renderTablero(); });
 $('fResp').addEventListener('change', ev => { F.resp = ev.target.value; renderTablero(); });
 $('kpis').addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (!b) return; F.s = F.s === b.dataset.s ? 'todos' : b.dataset.s; renderTablero(); });
-['rows', 'cards'].forEach(id => $(id).addEventListener('click', ev => { const tr = ev.target.closest('[data-id]'); if (tr) { form = null; dform = null; show('detalle', +tr.dataset.id); } }));
-try { if (window.matchMedia('(max-width:700px)').matches) $('how').removeAttribute('open'); } catch (e) {}
+['rows', 'cards', 'irows'].forEach(id => $(id).addEventListener('click', ev => { const t = ev.target.closest('[data-id]'); if (t) open(+t.dataset.id); }));
+$('ichips').addEventListener('click', ev => { const b = ev.target.closest('[data-if]'); if (b) { IF = b.dataset.if; renderInventario(); } });
 document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { F.s = 'todos'; show(b.dataset.go); }));
-$('reset').addEventListener('click', () => { D = seed(); save(); form = null; dform = null; F = {s:'todos', q:'', tipo:'Todos', resp:'Todos'}; $('q').value = ''; $('fTipo').value = 'Todos'; $('fResp').value = 'Todos'; show('tablero'); toast('Demo reiniciada'); });
+$('reset').addEventListener('click', () => { S = seed(); save(); form = dform = aform = null; F = {s:'todos', q:'', tipo:'Todos', resp:'Todos'}; IF = 'todas'; $('q').value = ''; $('fTipo').value = 'Todos'; $('fResp').value = 'Todos'; show('tablero'); toast('Demo reiniciada'); });
+try { if (window.matchMedia('(max-width:700px)').matches) $('how').removeAttribute('open'); } catch (e) {}
 
-// Detalle
 $('vDetalle').addEventListener('click', ev => {
-  const e = D.find(x => x.id === cur); const t = ev.target.closest('button'); if (!t || !e) return;
-  if (t.id === 'back') { form = null; dform = null; show('tablero'); }
+  const e = S.eq.find(x => x.id === cur); const t = ev.target.closest('button'); if (!t || !e) return;
+  if (t.id === 'back') { form = dform = aform = null; show(e.entregado ? 'entregados' : 'tablero'); }
   else if (t.id === 'openF') { form = {fecha: e.pact && dias(e.pact) >= 0 ? e.pact : '', mot: MOTIVOS[0], com: '', av: true}; renderDetalle(); $('fFecha').focus(); }
   else if (t.id === 'cancel') { form = null; renderDetalle(); }
+  else if (t.dataset.asig) {
+    const u = S.inv.find(x => x.niv === t.dataset.asig); if (!u || u.asig !== 'Libre') return;
+    u.asig = 'Asignado'; u.fv = e.fv;
+    e.origen = 'stock'; e.niv = u.niv; e.av = u.cal === 'Liberado' ? 100 : 0;
+    e.hist.unshift({t:'Unidad asignada de stock: ' + u.niv, m:'Roberto · ' + ahora(), x:`${u.ubic} · ${u.patio} · ${u.pos}. Queda asignada al FV ${e.fv} en inventario.`});
+    save(); renderDetalle(); toast('Unidad de stock asignada al folio');
+  }
+  else if (t.id === 'fabricar') {
+    e.origen = 'fab';
+    e.hist.unshift({t:'Se manda a fabricar', m:'Roberto · ' + ahora(), x:'Producción abre la orden de producción en Servinet; Torre de control registra el avance en el Portal.'});
+    save(); renderDetalle(); toast('Enviado a fabricación');
+  }
+  else if (t.id === 'avOpen') { aform = {pct: [10,20,30,40,50,60,70,80,90,100].find(p => p > e.av), nota: ''}; renderDetalle(); }
+  else if (t.id === 'avCancel') { aform = null; renderDetalle(); }
   else if (t.id === 'progOpen') { dform = {fecha: e.entProg ? e.entProg.fecha : (e.pact && dias(e.pact) >= 0 ? e.pact : ''), modo: e.entProg ? e.entProg.modo : MODOS[0], nota: e.entProg ? e.entProg.nota : ''}; renderDetalle(); $('eFecha').focus(); }
   else if (t.id === 'entCancel') { dform = null; renderDetalle(); }
   else if (t.id === 'confirm') {
     e.entregado = true; e.fent = fmt(HOY_ISO);
-    e.hist.unshift({t:'Equipo entregado', m:'Roberto · ' + ahora(), x:e.entProg.modo + '.'});
-    save(); renderDetalle(); toast('Entrega confirmada');
-  }
-  else if (t.id === 'sim') {
-    const antes = e.op ? e.av : null;
-    if (!e.op) { e.op = 300 + e.id; e.arr = HOY_ISO; e.est = e.of; e.av = 25; }
-    else e.av = Math.min(100, e.av + 25);
-    e.hist.unshift({t: antes == null ? 'Se abrió la orden de producción ' + e.op : 'Avance OP: ' + antes + '% → ' + e.av + '%', m:'Sync Servinet (simulado) · ' + ahora(), x: e.av >= 100 ? 'OP terminada: el equipo queda listo para entrega.' : 'Dato traído de Servinet.'});
-    save(); renderDetalle(); toast(e.av >= 100 ? 'OP al 100%: lista para entrega' : 'Avance actualizado a ' + e.av + '%');
+    const u = unidad(e);
+    if (u) { u.ubic = 'Entregado a cliente'; u.patio = '—'; u.pos = '—'; u.asig = 'Asignado'; u.fv = e.fv; }
+    else if (e.niv) S.inv.push({niv:e.niv, equipo:MAP[e.codigo] || e.equipo, estado:'Nuevo', cal:'Liberado', ubic:'Entregado a cliente', patio:'—', pos:'—', asig:'Asignado', fv:e.fv});
+    e.hist.unshift({t:'Equipo entregado', m:'Roberto · ' + ahora(), x:e.entProg.modo + '. Inventario actualizado: «Entregado a cliente».'});
+    save(); renderDetalle(); toast('Entrega confirmada · inventario actualizado');
   }
   else if (t.id === 'addCom') {
     const x = $('nCom').value.trim(); if (!x) { $('nCom').focus(); return; }
@@ -400,30 +530,38 @@ $('vDetalle').addEventListener('click', ev => {
   }
 });
 $('vDetalle').addEventListener('input', ev => {
-  const id = ev.target.id;
-  if (form && id === 'fFecha') form.fecha = ev.target.value;
-  if (form && id === 'fCom') form.com = ev.target.value;
-  if (dform && id === 'eFecha') dform.fecha = ev.target.value;
-  if (dform && id === 'eNota') dform.nota = ev.target.value;
+  const id = ev.target.id, v = ev.target.value;
+  if (form && id === 'fFecha') form.fecha = v;
+  if (form && id === 'fCom') form.com = v;
+  if (dform && id === 'eFecha') dform.fecha = v;
+  if (dform && id === 'eNota') dform.nota = v;
+  if (aform && id === 'aNota') aform.nota = v;
 });
 $('vDetalle').addEventListener('change', ev => {
-  const e = D.find(x => x.id === cur); if (!e) return;
-  const id = ev.target.id;
-  if (id === 'fMot' && form) form.mot = ev.target.value;
+  const e = S.eq.find(x => x.id === cur); if (!e) return;
+  const id = ev.target.id, v = ev.target.value;
+  if (id === 'fMot' && form) form.mot = v;
   if (id === 'fAv' && form) form.av = ev.target.checked;
-  if (id === 'eModo' && dform) dform.modo = ev.target.value;
-  if (id === 'eFecha' && dform) dform.fecha = ev.target.value;
-  if (id === 'fFecha' && form) form.fecha = ev.target.value;
+  if (id === 'fFecha' && form) form.fecha = v;
+  if (id === 'eModo' && dform) dform.modo = v;
+  if (id === 'eFecha' && dform) dform.fecha = v;
+  if (id === 'aPct' && aform) aform.pct = +v;
   if (id === 'resp') {
-    const old = e.resp; e.resp = ev.target.value;
+    const old = e.resp; e.resp = v;
     e.hist.unshift({t:'Responsable: ' + old + ' → ' + e.resp, m:'Roberto · ' + ahora(), x:'Cambio de responsable.'});
     save(); renderDetalle(); toast('Responsable actualizado');
   }
 });
 $('vDetalle').addEventListener('submit', ev => {
   ev.preventDefault();
-  const e = D.find(x => x.id === cur); if (!e) return;
-  if (ev.target.id === 'frmEnt' && dform) {
+  const e = S.eq.find(x => x.id === cur); if (!e) return;
+  const fid = ev.target.id;
+  if (fid === 'frmAv' && aform) {
+    const antes = e.av; e.av = aform.pct;
+    e.hist.unshift({t:'Avance: ' + antes + '% → ' + e.av + '%', m:'Roberto (Torre de control) · ' + ahora(), x: aform.nota.trim() || (e.av >= 100 ? 'Equipo terminado: queda listo para entrega.' : 'Sin nota.')});
+    aform = null; save(); renderDetalle(); toast(e.av >= 100 ? 'Equipo terminado: listo para entrega' : 'Avance registrado'); return;
+  }
+  if (fid === 'frmEnt' && dform) {
     if (!dform.fecha) { $('eErr').textContent = 'Elige la fecha de entrega.'; $('eFecha').focus(); return; }
     if (dform.fecha < HOY_ISO) { $('eErr').textContent = 'La fecha no puede ser anterior a hoy.'; return; }
     const cambio = !!e.entProg;
@@ -431,7 +569,7 @@ $('vDetalle').addEventListener('submit', ev => {
     e.hist.unshift({t:(cambio ? 'Entrega reprogramada: ' : 'Entrega programada: ') + fmt(dform.fecha), m:'Roberto · ' + ahora() + ' · ' + dform.modo, x: e.entProg.nota || 'Sin nota.'});
     dform = null; save(); renderDetalle(); toast('Entrega programada'); return;
   }
-  if (ev.target.id !== 'frm' || !form) return;
+  if (fid !== 'frm' || !form) return;
   if (!form.fecha) { $('fErr').textContent = 'Elige una fecha.'; $('fFecha').focus(); return; }
   if (form.fecha < HOY_ISO) { $('fErr').textContent = 'La fecha no puede ser anterior a hoy.'; return; }
   if (e.pact && form.fecha === e.pact) { $('fErr').textContent = 'Es la misma fecha pactada.'; return; }
